@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  real,
   sqliteTable,
   text,
   unique,
@@ -192,5 +193,27 @@ export const monthlyGoals = sqliteTable(
   },
   (table) => [
     unique("monthly_goals_user_month_uq").on(table.userId, table.month),
+  ],
+);
+
+export const weatherLocations = sqliteTable("weather_locations", {
+  userId: text("user_id").primaryKey(),
+  name: text("name").notNull(),
+  latitude: real("latitude").notNull(),
+  longitude: real("longitude").notNull(),
+});
+
+export const dailyWeather = sqliteTable(
+  "daily_weather",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id").notNull(),
+    date: text("date").notNull(),
+    weatherCode: integer("weather_code").notNull(),
+    precipitation: real("precipitation").notNull(),
+    temperatureMax: real("temperature_max"),
+  },
+  (table) => [
+    unique("daily_weather_user_date_uq").on(table.userId, table.date),
   ],
 );
