@@ -1,7 +1,7 @@
 "use client";
 
 import type { SummaryModel } from "@server/modules/summary/model";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudSun } from "lucide-react";
 import Link from "next/link";
 import { type FocusEvent, type PointerEvent, useState } from "react";
 import { GameWindow } from "@/components/game/game-window";
@@ -221,6 +221,15 @@ export function YearlyDashboard({
           </div>
         </div>
       </GameWindow>
+
+      <Link
+        className="flex items-center gap-3 rounded-[4px] border-[3px] border-[var(--game-line)] bg-[var(--game-bg)] px-4 py-3 text-sm tracking-widest outline-none transition hover:text-[var(--game-gold)] focus-visible:ring-2 focus-visible:ring-[var(--game-gold)]"
+        href={`/year/weather?year=${year}`}
+      >
+        <CloudSun className="size-5" />
+        てんきと かせぎを みる
+        <ChevronRight className="ml-auto size-4" />
+      </Link>
 
       <GameWindow className="px-0 pb-0" title="つきごとの しゅうし">
         <div className="flex flex-wrap justify-end gap-3 px-4 text-xs text-[var(--game-sub)]">
