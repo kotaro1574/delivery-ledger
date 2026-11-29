@@ -233,7 +233,7 @@ export function EntryLedger({
               >
                 <span className="flex flex-col items-start gap-1 font-mono text-sm font-bold text-[var(--game-sub)]">
                   {displayEntryDate(entry.date)}
-                  {weather[entry.date] ? (
+                  {entry.kind === "income" && weather[entry.date] ? (
                     <WeatherIcon kind={weather[entry.date]} />
                   ) : null}
                 </span>
