@@ -34,7 +34,7 @@ describe("LedgerDashboard", () => {
     vi.useRealTimers();
   });
 
-  it("天気がわかる日は日付の横に天気アイコンを出す", () => {
+  it("天気がわかる日の収入にだけ天気アイコンを出し、経費には出さない", () => {
     const entry = {
       kind: "income",
       category: "売上高",
@@ -56,6 +56,17 @@ describe("LedgerDashboard", () => {
         entries={[
           { ...entry, id: "a", date: "2026-06-10", description: "雨の夜" },
           { ...entry, id: "b", date: "2026-06-11", description: "ふつうの日" },
+          {
+            ...entry,
+            id: "c",
+            date: "2026-06-10",
+            kind: "expense",
+            category: "車両費",
+            categoryCode: "601",
+            description: "ガソリン",
+            deliveries: null,
+            onlineMinutes: null,
+          },
         ]}
       />,
     );

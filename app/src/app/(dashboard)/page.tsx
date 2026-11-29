@@ -38,7 +38,9 @@ export default async function Page({
   const weather = await WeatherService.monthly(
     session.user.id,
     month,
-    entries.items.map((entry) => entry.date),
+    entries.items
+      .filter((entry) => entry.kind === "income")
+      .map((entry) => entry.date),
   );
 
   return (
