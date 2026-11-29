@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { GameWindow } from "@/components/game/game-window";
 import { DailyTrendCard } from "@/features/ledger/components/daily-trend-card";
-import { EntryLedger } from "@/features/ledger/components/entry-ledger";
+import { FilteredEntryLedger } from "@/features/ledger/components/filtered-entry-ledger";
 import { CelebrationBanner } from "@/features/motivation/components/celebration-banner";
 import { StatusPanel } from "@/features/motivation/components/status-panel";
 import { yen } from "@/features/motivation/utils/yen";
@@ -30,7 +30,7 @@ export function LedgerDashboard({
   entries,
   gained,
   today,
-  weather,
+  weather = {},
 }: {
   month: string;
   today: string;
@@ -198,12 +198,7 @@ export function LedgerDashboard({
         </div>
       </GameWindow>
 
-      <EntryLedger
-        emptyText="この つきの とりひきは まだ ない"
-        entries={entries}
-        title="まいにちの とりひき"
-        weather={weather}
-      />
+      <FilteredEntryLedger entries={entries} weather={weather} />
     </div>
   );
 }
