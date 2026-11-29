@@ -34,6 +34,38 @@ describe("LedgerDashboard", () => {
     vi.useRealTimers();
   });
 
+  it("天気がわかる日は日付の横に天気アイコンを出す", () => {
+    const entry = {
+      kind: "income",
+      category: "売上高",
+      categoryCode: "501",
+      amount: 8200,
+      deliveries: 8,
+      onlineMinutes: 270,
+      receiptKey: null,
+      businessAmount: null,
+      privateAmount: null,
+    } as const;
+
+    render(
+      <LedgerDashboard
+        today="2026-06-15"
+        month="2026-06"
+        summary={summary}
+        weather={{ "2026-06-10": "rain" }}
+        entries={[
+          { ...entry, id: "a", date: "2026-06-10", description: "雨の夜" },
+          { ...entry, id: "b", date: "2026-06-11", description: "ふつうの日" },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole("img", { name: "あめ" })).toHaveLength(1);
+    expect(
+      screen.queryByRole("img", { name: /はれ|くもり|ゆき/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("収入取引を編集できる", async () => {
     const fetchMock = vi.fn(async () => Response.json({ id: "entry-1" }));
     vi.stubGlobal("fetch", fetchMock);

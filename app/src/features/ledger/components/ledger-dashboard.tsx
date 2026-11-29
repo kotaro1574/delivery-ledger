@@ -2,6 +2,7 @@
 
 import type { EntriesModel } from "@server/modules/entries/model";
 import type { SummaryModel } from "@server/modules/summary/model";
+import type { WeatherKind } from "@server/modules/weather/analysis";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { GameWindow } from "@/components/game/game-window";
@@ -29,12 +30,14 @@ export function LedgerDashboard({
   entries,
   gained,
   today,
+  weather,
 }: {
   month: string;
   today: string;
   summary: SummaryModel.Response;
   entries: EntriesModel.Item[];
   gained?: number;
+  weather?: Record<string, WeatherKind>;
 }) {
   const maxCategory = Math.max(
     1,
@@ -199,6 +202,7 @@ export function LedgerDashboard({
         emptyText="この つきの とりひきは まだ ない"
         entries={entries}
         title="まいにちの とりひき"
+        weather={weather}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import { getAuth } from "@server/lib/auth";
 import { EntriesService } from "@server/modules/entries/service";
 import { SummaryService } from "@server/modules/summary/service";
+import { WeatherService } from "@server/modules/weather/service";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LedgerDashboard } from "@/features/ledger/components/ledger-dashboard";
@@ -34,6 +35,11 @@ export default async function Page({
     SummaryService.monthly(session.user.id, month),
     EntriesService.list(session.user.id, month),
   ]);
+  const weather = await WeatherService.monthly(
+    session.user.id,
+    month,
+    entries.items.map((entry) => entry.date),
+  );
 
   return (
     <LedgerDashboard
@@ -42,6 +48,7 @@ export default async function Page({
       summary={summary}
       entries={entries.items}
       gained={parseGained(params.gained, summary.revenue)}
+      weather={weather}
     />
   );
 }

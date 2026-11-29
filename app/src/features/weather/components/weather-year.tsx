@@ -1,34 +1,16 @@
-import type { WeatherKind } from "@server/modules/weather/analysis";
 import type { WeatherModel } from "@server/modules/weather/model";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Cloud,
-  CloudRain,
-  type LucideIcon,
-  Snowflake,
-  Sun,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { GameWindow } from "@/components/game/game-window";
 import { yen } from "@/features/motivation/utils/yen";
 import { LocationPicker } from "@/features/weather/components/location-picker";
-import { cn } from "@/lib/utils";
+import { WeatherIcon } from "@/features/weather/components/weather-icon";
+import { weatherKindInfo } from "@/features/weather/utils/weather-kind";
 
 const YEAR_LINK =
   "grid size-9 place-items-center rounded-[4px] border-2 border-[var(--game-line)] transition hover:text-[var(--game-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--game-gold)]";
 
 const FEW_DAYS = 3;
-
-const kindInfo: Record<
-  WeatherKind,
-  { label: string; icon: LucideIcon; color: string }
-> = {
-  sunny: { label: "はれ", icon: Sun, color: "text-[var(--game-gold)]" },
-  cloudy: { label: "くもり", icon: Cloud, color: "text-[var(--game-sub)]" },
-  rain: { label: "あめ", icon: CloudRain, color: "text-sky-300" },
-  snow: { label: "ゆき", icon: Snowflake, color: "text-white" },
-};
 
 function GroupRow({
   group,
@@ -39,7 +21,7 @@ function GroupRow({
   best: boolean;
   maxRate: number;
 }) {
-  const { label, icon: Icon, color } = kindInfo[group.kind];
+  const { label } = weatherKindInfo[group.kind];
 
   return (
     <li
@@ -47,7 +29,7 @@ function GroupRow({
       className="space-y-2 border-b-2 border-dashed border-[var(--game-line)]/25 px-4 py-3 last:border-b-0"
     >
       <div className="flex items-center gap-2">
-        <Icon className={cn("size-5", color)} />
+        <WeatherIcon className="size-5" kind={group.kind} />
         <span className="text-base">{label}</span>
         <span className="font-mono text-xs text-[var(--game-sub)]">
           {group.days}日
