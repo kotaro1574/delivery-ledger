@@ -60,7 +60,6 @@ function wingScale(size: number) {
 function shapeFor(features: EvolutionFeatures) {
   const adult = features.adult;
   return {
-    scale: adult ? 1 : 0.86,
     origin: (features.king || adult ? [23, 25] : [24, 26]) as Point,
     body: (adult ? [22, 30, 10, 8.5] : [22, 30, 11.5, 10]) as Ellipse,
     head: (adult ? [32, 18, 7.5, 6.5] : [31, 19, 8.5, 8]) as Ellipse,
@@ -82,12 +81,8 @@ export function drawDragonForm(
   { scene = true }: { scene?: boolean } = {},
 ): FacePixel[] {
   const shape = shapeFor(features);
-  const s = shape.scale;
   const [ox, oy] = shape.origin;
-  const at = (x: number, y: number): Point => [
-    ox + (x - 24) * s,
-    oy + (y - 26) * s,
-  ];
+  const at = (x: number, y: number): Point => [ox + (x - 24), oy + (y - 26)];
   const tone = (nx: number, ny: number) => {
     const light = nx * 0.5 + ny * 0.85;
     if (light < -0.6) return palette.hi;
@@ -97,7 +92,7 @@ export function drawDragonForm(
   };
   const blob = (put: Put, [x, y, rx, ry]: Ellipse) => {
     const [cx, cy] = at(x, y);
-    fillEllipse(put, cx, cy, rx * s, ry * s, (nx, ny) => tone(nx, ny));
+    fillEllipse(put, cx, cy, rx, ry, (nx, ny) => tone(nx, ny));
   };
 
   if (scene) {
@@ -145,13 +140,13 @@ export function drawDragonForm(
       const [x1, y1, r1] = tailPoints[i + 1];
       for (let t = 0; t <= 1; t += 0.05) {
         const [cx, cy] = at(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
-        const r = (r0 + (r1 - r0) * t) * s;
+        const r = r0 + (r1 - r0) * t;
         fillEllipse(put, cx, cy, r, r, (nx, ny) => tone(nx, ny));
       }
     }
     const tip = tailPoints[tailPoints.length - 1];
     const [tx, ty] = at(tip[0], tip[1] - 2.5);
-    fillEllipse(put, tx, ty, 1.8 * s, 2.2 * s, () => HORN);
+    fillEllipse(put, tx, ty, 1.8, 2.2, () => HORN);
     if (features.tailLength >= 4) {
       for (const [x, y] of tailPoints.slice(0, 3)) {
         const [px, py] = at(x, y - 3.6);
@@ -168,7 +163,7 @@ export function drawDragonForm(
 
     const [bx, by, brx, bry] = shape.body;
     const [bcx, bcy] = at(bx, by);
-    fillEllipse(put, bcx, bcy, brx * s, bry * s, (nx, ny, _x, y) =>
+    fillEllipse(put, bcx, bcy, brx, bry, (nx, ny, _x, y) =>
       nx > 0.2 && ny > -0.4
         ? features.bellyStripes && y % 2 === 0
           ? CREAM
@@ -178,7 +173,7 @@ export function drawDragonForm(
     if (shape.neck) {
       const [nx0, ny0, nrx, nry] = shape.neck;
       const [ncx, ncy] = at(nx0, ny0);
-      fillEllipse(put, ncx, ncy, nrx * s, nry * s, (nx, _ny, _x, y) =>
+      fillEllipse(put, ncx, ncy, nrx, nry, (nx, _ny, _x, y) =>
         nx > 0.3 ? (y % 2 === 0 ? CREAM : CREAM_DARK) : null,
       );
     }
@@ -227,16 +222,14 @@ export function drawDragonForm(
 
   if (features.king) drawKingDecor(grid, at, features.gems);
 
-  const boxAt = at(features.adult ? 27 : 28, features.adult ? 33 : 34);
   deliveryBox(
     grid,
-    Math.round(boxAt[0]),
-    Math.round(boxAt[1]),
-    Math.round(8 * s),
+    ...at(features.adult ? 27 : 28, features.adult ? 33 : 34),
+    8,
   );
   drawPart(grid, (put) => {
     const [cx, cy] = at(features.adult ? 29.5 : 30.5, features.adult ? 33 : 34);
-    fillEllipse(put, cx, cy, 2.6 * s, 2 * s, (nx, ny) => tone(nx, ny));
+    fillEllipse(put, cx, cy, 2.6, 2, (nx, ny) => tone(nx, ny));
     if (features.claws) put(cx + 2, cy + 1, WHITE);
   });
 
