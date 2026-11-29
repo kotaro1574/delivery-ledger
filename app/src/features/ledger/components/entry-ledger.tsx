@@ -1,6 +1,7 @@
 "use client";
 
 import type { EntriesModel } from "@server/modules/entries/model";
+import type { WeatherKind } from "@server/modules/weather/analysis";
 import {
   Calendar as CalendarIcon,
   Loader2,
@@ -26,6 +27,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { expenseCategories } from "@/features/entries/utils/journal-preview";
 import { yen } from "@/features/motivation/utils/yen";
+import { WeatherIcon } from "@/features/weather/components/weather-icon";
 import { formatDateLabel, formatDateString, parseDateString } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
@@ -100,10 +102,12 @@ export function EntryLedger({
   title,
   entries,
   emptyText,
+  weather = {},
 }: {
   title: string;
   entries: EntriesModel.Item[];
   emptyText: string;
+  weather?: Record<string, WeatherKind>;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<EntriesModel.Item | null>(null);
@@ -227,8 +231,11 @@ export function EntryLedger({
                 className="grid grid-cols-[4.75rem_minmax(0,1fr)_auto_auto] items-center gap-3 border-b-2 border-dashed border-[var(--game-line)]/25 px-4 py-3 last:border-b-0"
                 key={entry.id}
               >
-                <span className="font-mono text-sm font-bold text-[var(--game-sub)]">
+                <span className="flex flex-col items-start gap-1 font-mono text-sm font-bold text-[var(--game-sub)]">
                   {displayEntryDate(entry.date)}
+                  {weather[entry.date] ? (
+                    <WeatherIcon kind={weather[entry.date]} />
+                  ) : null}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm">

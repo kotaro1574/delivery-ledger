@@ -81,7 +81,7 @@ async function loadWorkDays(userId: string, year: string) {
   return mergeWorkDays(revenues, buildDailyStats({ detailRows, legacyRows }));
 }
 
-async function loadWeather(userId: string, year: string) {
+async function loadWeather(userId: string, period: string) {
   const db = await getDB();
   const rows = await db
     .select({
@@ -93,7 +93,7 @@ async function loadWeather(userId: string, year: string) {
     .where(
       and(
         eq(dailyWeather.userId, userId),
-        like(dailyWeather.date, `${year}-%`),
+        like(dailyWeather.date, `${period}-%`),
       ),
     );
 
@@ -150,6 +150,30 @@ async function fillMissingWeather(
   return true;
 }
 
+async function weatherFor(
+  userId: string,
+  location: WeatherModel.Location,
+  period: string,
+  dates: string[],
+) {
+  const cached = await loadWeather(userId, period);
+  try {
+    const filled = await fillMissingWeather(
+      userId,
+      location,
+      dates,
+      new Set(cached.keys()),
+    );
+    return {
+      weather: filled ? await loadWeather(userId, period) : cached,
+      fetchFailed: false,
+    };
+  } catch (error) {
+    console.error("weather fetch failed", error);
+    return { weather: cached, fetchFailed: true };
+  }
+}
+
 export const WeatherService = {
   searchPlaces,
 
@@ -192,25 +216,26 @@ export const WeatherService = {
       };
     }
 
-    const [days, cached] = await Promise.all([
-      loadWorkDays(userId, year),
-      loadWeather(userId, year),
-    ]);
-    let fetchFailed = false;
-    let filled = false;
-    try {
-      filled = await fillMissingWeather(
-        userId,
-        location,
-        days.map((day) => day.date),
-        new Set(cached.keys()),
-      );
-    } catch (error) {
-      console.error("weather fetch failed", error);
-      fetchFailed = true;
-    }
-
-    const weather = filled ? await loadWeather(userId, year) : cached;
+    const days = await loadWorkDays(userId, year);
+    const { weather, fetchFailed } = await weatherFor(
+      userId,
+      location,
+      year,
+      days.map((day) => day.date),
+    );
     return { location, fetchFailed, ...analyzeWeather(days, weather) };
+  },
+
+  async monthly(
+    userId: string,
+    month: string,
+    dates: string[],
+  ): Promise<Record<string, WeatherKind>> {
+    const location = await WeatherService.getLocation(userId);
+    if (!location) {
+      return {};
+    }
+    const { weather } = await weatherFor(userId, location, month, dates);
+    return Object.fromEntries(weather);
   },
 };
