@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     default: "配達収支台帳",
     template: "%s | 配達収支台帳",
   },
-  description: "Uber Eats 配達パートナー向けの収支管理アプリ",
+  description: "フードデリバリー配達パートナー向けの収支管理アプリ",
   applicationName: "配達収支台帳",
   appleWebApp: {
     title: "収支台帳",

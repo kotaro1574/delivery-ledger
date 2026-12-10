@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 const base = {
   deliveries: null,
   onlineMinutes: null,
+  platform: null,
   receiptKey: null,
   businessAmount: null,
   privateAmount: null,
@@ -108,6 +109,38 @@ describe("FilteredEntryLedger", () => {
     expect(
       screen.queryByRole("group", { name: "かもく" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("しゅうにゅう を選ぶとサービスのボタンが出て、出前館だけに絞り込める", async () => {
+    render(
+      <FilteredEntryLedger
+        entries={[
+          { ...entries[0], platform: "uber" },
+          {
+            ...entries[0],
+            id: "i2",
+            description: "出前館売上",
+            platform: "demaecan",
+          },
+          entries[1],
+        ]}
+        weather={{}}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("group", { name: "サービス" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: /^しゅうにゅう/ }),
+    );
+    const services = screen.getByRole("group", { name: "サービス" });
+    await userEvent.click(
+      within(services).getByRole("button", { name: "出前館" }),
+    );
+
+    expect(rows()).toEqual(["出前館売上"]);
+    expect(screen.getByText("売上高 · 出前館")).toBeInTheDocument();
   });
 
   it("絞り込んだ結果がなければ専用の文言を出す", async () => {

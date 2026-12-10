@@ -31,9 +31,10 @@ export default async function Page({
   const params = await searchParams;
   const today = tokyoDateString(new Date());
   const month = validMonth(params.month, today);
-  const [summary, entries] = await Promise.all([
+  const [summary, entries, platforms] = await Promise.all([
     SummaryService.monthly(session.user.id, month),
     EntriesService.list(session.user.id, month),
+    SummaryService.byPlatform(session.user.id, month),
   ]);
   const weather = await WeatherService.monthly(
     session.user.id,
@@ -51,6 +52,7 @@ export default async function Page({
       entries={entries.items}
       gained={parseGained(params.gained, summary.revenue)}
       weather={weather}
+      platforms={platforms}
     />
   );
 }

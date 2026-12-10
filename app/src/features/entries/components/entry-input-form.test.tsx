@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EntryInputForm } from "./entry-input-form";
@@ -60,6 +66,48 @@ describe("EntryInputForm", () => {
     expect(screen.getByLabelText("はたらいた ひ")).toHaveTextContent(
       "2026/06/04",
     );
+  });
+
+  it("収入はUberがえらばれた状態で、出前館に切り替えて送信できる", async () => {
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({ id: "entry-1" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<EntryInputForm />);
+
+    const picker = screen.getByRole("group", { name: "サービス" });
+    expect(
+      within(picker).getByRole("button", { name: "Uber" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      within(picker).getByRole("button", { name: "出前館" }),
+    );
+    fireEvent.change(screen.getByLabelText(/うりあげ/), {
+      target: { value: "4500" },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "セーブする" }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const entryCall = fetchMock.mock.calls.find(
+      ([url]) => url === "/api/entries",
+    );
+    expect(JSON.parse(String(entryCall?.[1]?.body))).toMatchObject({
+      kind: "income",
+      amount: 4500,
+      platform: "demaecan",
+    });
+  });
+
+  it("経費入力ではサービスの切り替えを出さない", async () => {
+    render(<EntryInputForm />);
+
+    await userEvent.click(screen.getByRole("button", { name: "けいひ" }));
+
+    expect(
+      screen.queryByRole("group", { name: "サービス" }),
+    ).not.toBeInTheDocument();
   });
 
   it("未来の日付はカレンダーで選択できない", async () => {

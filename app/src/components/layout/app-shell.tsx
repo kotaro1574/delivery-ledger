@@ -36,7 +36,7 @@ export function AppShell({
               はいたつ しゅうし だいちょう
             </Link>
             <div className="mt-1 text-xs tracking-[0.18em] text-[var(--game-sub)]">
-              UBER DELIVERY · 青色申告対応
+              UBER · 出前館 · 青色申告対応
               <span className="ml-2 hidden sm:inline">{userName}</span>
             </div>
           </div>

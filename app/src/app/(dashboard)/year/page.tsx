@@ -33,7 +33,12 @@ export default async function Page({
 
   const params = await searchParams;
   const year = validYear(params.year);
-  const summary = await SummaryService.yearly(session.user.id, year);
+  const [summary, platforms] = await Promise.all([
+    SummaryService.yearly(session.user.id, year),
+    SummaryService.byPlatform(session.user.id, year),
+  ]);
 
-  return <YearlyDashboard year={year} summary={summary} />;
+  return (
+    <YearlyDashboard platforms={platforms} summary={summary} year={year} />
+  );
 }

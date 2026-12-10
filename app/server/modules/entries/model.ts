@@ -1,3 +1,4 @@
+import { platforms } from "@server/lib/platforms";
 import { z } from "zod";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -13,6 +14,7 @@ export namespace EntriesModel {
       amount: amountSchema,
       deliveries: optionalPositiveInt,
       onlineMinutes: optionalPositiveInt,
+      platform: z.enum(platforms).default("uber"),
       memo: z.string().trim().min(1).max(120).optional(),
     }),
     z.object({
@@ -59,6 +61,7 @@ export namespace EntriesModel {
     amount: z.number(),
     deliveries: z.number().nullable(),
     onlineMinutes: z.number().nullable(),
+    platform: z.enum(platforms).nullable(),
     receiptKey: z.string().nullable(),
     businessAmount: z.number().nullable(),
     privateAmount: z.number().nullable(),

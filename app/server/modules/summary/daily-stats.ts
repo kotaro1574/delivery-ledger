@@ -1,5 +1,8 @@
+import type { Platform } from "@server/lib/platforms";
+
 type StatRow = {
   date: string;
+  platform?: Platform | null;
   deliveries: number | null;
   onlineMinutes: number | null;
 };
@@ -11,20 +14,33 @@ export type DailyStat = {
 };
 
 function sumByDate(rows: StatRow[]) {
-  const totals = new Map<string, DailyStat>();
+  const days = new Map<
+    string,
+    { deliveries: number; minutesByPlatform: Map<string, number> }
+  >();
   for (const row of rows) {
-    const current = totals.get(row.date) ?? {
-      date: row.date,
+    const day = days.get(row.date) ?? {
       deliveries: 0,
-      onlineMinutes: 0,
+      minutesByPlatform: new Map<string, number>(),
     };
-    totals.set(row.date, {
-      date: row.date,
-      deliveries: current.deliveries + (row.deliveries ?? 0),
-      onlineMinutes: current.onlineMinutes + (row.onlineMinutes ?? 0),
-    });
+    const platform = row.platform ?? "uber";
+    day.deliveries += row.deliveries ?? 0;
+    day.minutesByPlatform.set(
+      platform,
+      (day.minutesByPlatform.get(platform) ?? 0) + (row.onlineMinutes ?? 0),
+    );
+    days.set(row.date, day);
   }
-  return totals;
+  return new Map<string, DailyStat>(
+    [...days].map(([date, day]) => [
+      date,
+      {
+        date,
+        deliveries: day.deliveries,
+        onlineMinutes: Math.max(0, ...day.minutesByPlatform.values()),
+      },
+    ]),
+  );
 }
 
 function hasWork(stat: DailyStat) {

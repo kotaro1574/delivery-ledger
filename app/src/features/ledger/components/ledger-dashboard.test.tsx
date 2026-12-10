@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LedgerDashboard } from "./ledger-dashboard";
@@ -42,6 +48,7 @@ describe("LedgerDashboard", () => {
       amount: 8200,
       deliveries: 8,
       onlineMinutes: 270,
+      platform: null,
       receiptKey: null,
       businessAmount: null,
       privateAmount: null,
@@ -77,7 +84,7 @@ describe("LedgerDashboard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("収入取引を編集できる", async () => {
+  it("収入取引をサービスごと編集できる", async () => {
     const fetchMock = vi.fn(async () => Response.json({ id: "entry-1" }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -97,6 +104,7 @@ describe("LedgerDashboard", () => {
             amount: 8200,
             deliveries: 8,
             onlineMinutes: 270,
+            platform: "uber",
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -117,6 +125,13 @@ describe("LedgerDashboard", () => {
     fireEvent.change(screen.getByLabelText("分"), {
       target: { value: "15" },
     });
+    const picker = screen.getByRole("group", { name: "サービス" });
+    expect(
+      within(picker).getByRole("button", { name: "Uber" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      within(picker).getByRole("button", { name: "出前館" }),
+    );
     await userEvent.click(screen.getByRole("button", { name: "かきかえる" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -130,6 +145,7 @@ describe("LedgerDashboard", () => {
           amount: 9400,
           deliveries: 8,
           onlineMinutes: 315,
+          platform: "demaecan",
           memo: "夜ピーク",
         }),
       }),
@@ -156,6 +172,7 @@ describe("LedgerDashboard", () => {
             amount: 8200,
             deliveries: 8,
             onlineMinutes: 270,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -204,6 +221,7 @@ describe("LedgerDashboard", () => {
             amount: 705,
             deliveries: null,
             onlineMinutes: null,
+            platform: null,
             receiptKey: "receipt-1",
             businessAmount: 564,
             privateAmount: 141,
@@ -258,6 +276,7 @@ describe("LedgerDashboard", () => {
             amount: 5200,
             deliveries: 6,
             onlineMinutes: 180,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -272,6 +291,7 @@ describe("LedgerDashboard", () => {
             amount: 1800,
             deliveries: 2,
             onlineMinutes: 90,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -286,6 +306,7 @@ describe("LedgerDashboard", () => {
             amount: 705,
             deliveries: null,
             onlineMinutes: null,
+            platform: null,
             receiptKey: "receipt-1",
             businessAmount: 564,
             privateAmount: 141,
@@ -300,6 +321,7 @@ describe("LedgerDashboard", () => {
             amount: 3400,
             deliveries: 4,
             onlineMinutes: 120,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -345,6 +367,7 @@ describe("LedgerDashboard", () => {
             amount: 8200,
             deliveries: 8,
             onlineMinutes: 270,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -382,6 +405,7 @@ describe("LedgerDashboard", () => {
           amount: 8200,
           deliveries: 8,
           onlineMinutes: 270,
+          platform: "uber",
           memo: "夜ピーク",
         }),
       }),
@@ -408,6 +432,7 @@ describe("LedgerDashboard", () => {
             amount: 8200,
             deliveries: 8,
             onlineMinutes: 270,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,
@@ -449,6 +474,7 @@ describe("LedgerDashboard", () => {
             amount: 8200,
             deliveries: 8,
             onlineMinutes: 270,
+            platform: null,
             receiptKey: null,
             businessAmount: null,
             privateAmount: null,

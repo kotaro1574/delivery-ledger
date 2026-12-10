@@ -14,6 +14,7 @@ const baseEntry = {
   description: "Uber売上",
   deliveries: null,
   onlineMinutes: null,
+  platform: null,
   receiptKey: null,
   privateAmount: null,
 } satisfies Omit<

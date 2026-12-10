@@ -13,6 +13,7 @@ const base = {
   categoryCode: "601",
   deliveries: null,
   onlineMinutes: null,
+  platform: null,
   receiptKey: null,
 } satisfies Partial<EntriesModel.Item>;
 
