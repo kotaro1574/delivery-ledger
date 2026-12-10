@@ -8,6 +8,7 @@ import {
 } from "@server/db/schema";
 import { AccountCode, defaultCategoryRatios } from "@server/lib/accounts";
 import { BadRequestError, NotFoundError } from "@server/lib/errors";
+import { defaultIncomeDescription } from "@server/lib/platforms";
 import { and, eq, inArray, like, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { buildJournal } from "./journal";
@@ -44,7 +45,9 @@ function createDescription(input: EntryInput) {
     return input.memo;
   }
 
-  return input.kind === "income" ? "Uber売上" : "経費";
+  return input.kind === "income"
+    ? defaultIncomeDescription(input.platform)
+    : "経費";
 }
 
 async function buildJournalForInput(userId: string, input: EntryInput) {
@@ -83,6 +86,7 @@ function detailValues(entryId: string, input: EntryInput) {
     deliveries: input.kind === "income" ? (input.deliveries ?? null) : null,
     onlineMinutes:
       input.kind === "income" ? (input.onlineMinutes ?? null) : null,
+    platform: input.kind === "income" ? input.platform : null,
     receiptKey: input.kind === "expense" ? (input.receiptKey ?? null) : null,
   };
 }
@@ -156,6 +160,7 @@ async function listItems(
       amount: entryDetails.amount,
       deliveries: entryDetails.deliveries,
       onlineMinutes: entryDetails.onlineMinutes,
+      platform: entryDetails.platform,
       receiptKey: entryDetails.receiptKey,
     })
     .from(journalEntries)
@@ -178,6 +183,7 @@ async function listItems(
       amount: row.amount,
       deliveries: row.deliveries,
       onlineMinutes: row.onlineMinutes,
+      platform: row.platform,
       receiptKey: row.receiptKey,
       businessAmount:
         row.kind === "expense"

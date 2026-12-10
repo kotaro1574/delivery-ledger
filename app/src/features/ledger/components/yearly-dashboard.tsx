@@ -1,10 +1,12 @@
 "use client";
 
 import type { SummaryModel } from "@server/modules/summary/model";
+import type { PlatformSummary } from "@server/modules/summary/platforms";
 import { ChevronLeft, ChevronRight, CloudSun } from "lucide-react";
 import Link from "next/link";
 import { type FocusEvent, type PointerEvent, useState } from "react";
 import { GameWindow } from "@/components/game/game-window";
+import { PlatformComparison } from "@/features/ledger/components/platform-comparison";
 
 function yen(value: number) {
   return `¥${Math.round(value).toLocaleString("ja-JP")}`;
@@ -46,9 +48,11 @@ function hasMonthData(month: SummaryModel.YearlyMonth) {
 export function YearlyDashboard({
   year,
   summary,
+  platforms = [],
 }: {
   year: string;
   summary: SummaryModel.YearlyResponse;
+  platforms?: PlatformSummary[];
 }) {
   const [activeMonth, setActiveMonth] = useState<string | null>(null);
   const maxCategory = Math.max(
@@ -221,6 +225,8 @@ export function YearlyDashboard({
           </div>
         </div>
       </GameWindow>
+
+      <PlatformComparison platforms={platforms} />
 
       <Link
         className="flex items-center gap-3 rounded-[4px] border-[3px] border-[var(--game-line)] bg-[var(--game-bg)] px-4 py-3 text-sm tracking-widest outline-none transition hover:text-[var(--game-gold)] focus-visible:ring-2 focus-visible:ring-[var(--game-gold)]"

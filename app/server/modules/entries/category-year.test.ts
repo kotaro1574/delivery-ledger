@@ -14,6 +14,7 @@ const expense = (
   description: "ガソリン",
   deliveries: null,
   onlineMinutes: null,
+  platform: null,
   receiptKey: null,
   ...overrides,
 });

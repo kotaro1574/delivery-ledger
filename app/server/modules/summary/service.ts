@@ -12,6 +12,7 @@ import { buildDailyStats } from "./daily-stats";
 import { countKingMonths } from "./king-months";
 import { calculateMetrics } from "./metrics";
 import type { SummaryModel } from "./model";
+import { type PlatformSummary, summarizeByPlatform } from "./platforms";
 import { countWorkDays } from "./work-days";
 import { buildYearlySummary } from "./yearly";
 
@@ -94,6 +95,7 @@ export const SummaryService = {
       db
         .select({
           date: journalEntries.entryDate,
+          platform: entryDetails.platform,
           deliveries: entryDetails.deliveries,
           onlineMinutes: entryDetails.onlineMinutes,
         })
@@ -183,6 +185,31 @@ export const SummaryService = {
       }),
       dailyStats: dayStats,
     };
+  },
+
+  async byPlatform(userId: string, period: string): Promise<PlatformSummary[]> {
+    const db = await getDB();
+    const rows = await db
+      .select({
+        date: journalEntries.entryDate,
+        platform: entryDetails.platform,
+        amount: entryDetails.amount,
+        deliveries: entryDetails.deliveries,
+        onlineMinutes: entryDetails.onlineMinutes,
+      })
+      .from(journalEntries)
+      .innerJoin(entryDetails, eq(entryDetails.entryId, journalEntries.id))
+      .where(
+        and(
+          eq(journalEntries.userId, userId),
+          like(journalEntries.entryDate, `${period}-%`),
+          eq(entryDetails.kind, "income"),
+        ),
+      );
+
+    return summarizeByPlatform(
+      rows.map((row) => ({ ...row, platform: row.platform ?? "uber" })),
+    );
   },
 
   async yearly(

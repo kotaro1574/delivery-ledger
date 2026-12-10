@@ -54,6 +54,7 @@ async function loadWorkDays(userId: string, year: string) {
     db
       .select({
         date: journalEntries.entryDate,
+        platform: entryDetails.platform,
         deliveries: entryDetails.deliveries,
         onlineMinutes: entryDetails.onlineMinutes,
       })

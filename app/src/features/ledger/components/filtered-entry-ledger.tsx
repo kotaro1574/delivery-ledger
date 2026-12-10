@@ -1,5 +1,6 @@
 "use client";
 
+import { type Platform, platformLabel, platforms } from "@server/lib/platforms";
 import type { EntriesModel } from "@server/modules/entries/model";
 import type { WeatherKind } from "@server/modules/weather/analysis";
 import { useState } from "react";
@@ -40,6 +41,7 @@ export function FilteredEntryLedger({
 }) {
   const [kind, setKind] = useState<KindFilter>("all");
   const [categoryCode, setCategoryCode] = useState<string | null>(null);
+  const [platform, setPlatform] = useState<Platform | null>(null);
 
   const countOf = (value: KindFilter) =>
     value === "all"
@@ -52,14 +54,22 @@ export function FilteredEntryLedger({
         .map((entry) => [entry.categoryCode, entry.category]),
     ),
   ].sort(([a], [b]) => a.localeCompare(b));
+  const incomePlatforms = platforms.filter((value) =>
+    entries.some(
+      (entry) =>
+        entry.kind === "income" && (entry.platform ?? "uber") === value,
+    ),
+  );
   const visible = entries.filter(
     (entry) =>
       (kind === "all" || entry.kind === kind) &&
-      (categoryCode === null || entry.categoryCode === categoryCode),
+      (categoryCode === null || entry.categoryCode === categoryCode) &&
+      (platform === null || (entry.platform ?? "uber") === platform),
   );
   const selectKind = (value: KindFilter) => {
     setKind(value);
     setCategoryCode(null);
+    setPlatform(null);
   };
   const emptyText =
     kindTabs.find((tab) => tab.value === kind)?.empty ?? kindTabs[0].empty;
@@ -106,6 +116,33 @@ export function FilteredEntryLedger({
               type="button"
             >
               {name}
+            </button>
+          ))}
+        </fieldset>
+      ) : null}
+
+      {kind === "income" && incomePlatforms.length > 1 ? (
+        <fieldset
+          aria-label="サービス"
+          className="-mx-1 m-0 flex gap-2 overflow-x-auto border-0 px-1 pb-1"
+        >
+          <button
+            aria-pressed={platform === null}
+            className={chipClass(platform === null)}
+            onClick={() => setPlatform(null)}
+            type="button"
+          >
+            ぜんぶ
+          </button>
+          {incomePlatforms.map((value) => (
+            <button
+              aria-pressed={platform === value}
+              className={chipClass(platform === value)}
+              key={value}
+              onClick={() => setPlatform(value)}
+              type="button"
+            >
+              {platformLabel[value]}
             </button>
           ))}
         </fieldset>

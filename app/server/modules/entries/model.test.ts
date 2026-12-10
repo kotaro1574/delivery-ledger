@@ -18,6 +18,7 @@ describe("EntriesModel", () => {
       amount: 9400,
       deliveries: 9,
       onlineMinutes: 315,
+      platform: "uber",
       memo: "夜ピーク",
     });
   });
@@ -34,6 +35,7 @@ describe("EntriesModel", () => {
         amount: 9400,
         deliveries: 9,
         onlineMinutes: 315,
+        platform: "demaecan",
         receiptKey: null,
         businessAmount: null,
         privateAmount: null,
@@ -48,6 +50,7 @@ describe("EntriesModel", () => {
       amount: 9400,
       deliveries: 9,
       onlineMinutes: 315,
+      platform: "demaecan",
       receiptKey: null,
       businessAmount: null,
       privateAmount: null,
@@ -66,6 +69,7 @@ describe("EntriesModel", () => {
         amount: 705,
         deliveries: null,
         onlineMinutes: null,
+        platform: null,
         receiptKey: "receipt-1",
         businessAmount: 564,
         privateAmount: 141,
@@ -80,9 +84,33 @@ describe("EntriesModel", () => {
       amount: 705,
       deliveries: null,
       onlineMinutes: null,
+      platform: null,
       receiptKey: "receipt-1",
       businessAmount: 564,
       privateAmount: 141,
     });
+  });
+});
+
+describe("EntriesModel.CreateRequest platform", () => {
+  const income = { kind: "income", date: "2026-12-10", amount: 5000 } as const;
+
+  it("サービスを指定しない収入はUberとして扱う", () => {
+    expect(EntriesModel.CreateRequest.parse(income)).toMatchObject({
+      platform: "uber",
+    });
+  });
+
+  it("出前館の収入を受け付ける", () => {
+    expect(
+      EntriesModel.CreateRequest.parse({ ...income, platform: "demaecan" }),
+    ).toMatchObject({ platform: "demaecan" });
+  });
+
+  it("知らないサービスは受け付けない", () => {
+    expect(
+      EntriesModel.CreateRequest.safeParse({ ...income, platform: "wolt" })
+        .success,
+    ).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
+import { platforms } from "../lib/platforms";
 
 const authTimestamps = {
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -133,6 +134,7 @@ export const entryDetails = sqliteTable(
     categoryCode: text("category_code").notNull(),
     deliveries: integer("deliveries"),
     onlineMinutes: integer("online_minutes"),
+    platform: text("platform", { enum: platforms }),
     receiptKey: text("receipt_key"),
     createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
   },

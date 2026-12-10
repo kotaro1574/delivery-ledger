@@ -11,7 +11,7 @@ export default function AuthLayout({
             はいたつ しゅうし だいちょう
           </div>
           <div className="mt-1 text-xs tracking-[0.18em] text-[var(--game-sub)]">
-            UBER DELIVERY · 青色申告対応
+            UBER · 出前館 · 青色申告対応
           </div>
         </div>
         {children}

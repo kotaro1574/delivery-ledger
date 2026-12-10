@@ -1,5 +1,6 @@
 "use client";
 
+import { type Platform, platformLabel } from "@server/lib/platforms";
 import type { EntriesModel } from "@server/modules/entries/model";
 import type { WeatherKind } from "@server/modules/weather/analysis";
 import {
@@ -25,6 +26,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { PlatformPicker } from "@/features/entries/components/platform-picker";
 import { expenseCategories } from "@/features/entries/utils/journal-preview";
 import { yen } from "@/features/motivation/utils/yen";
 import { WeatherIcon } from "@/features/weather/components/weather-icon";
@@ -40,6 +42,7 @@ type EditForm = {
   memo: string;
   categoryCode: string;
   receiptKey: string;
+  platform: Platform;
 };
 
 function displayEntryDate(date: string) {
@@ -84,6 +87,7 @@ function initialEditForm(entry: EntriesModel.Item): EditForm {
     memo: entry.description,
     categoryCode: entry.categoryCode,
     receiptKey: entry.receiptKey ?? "",
+    platform: entry.platform ?? "uber",
   };
 }
 
@@ -161,6 +165,7 @@ export function EntryLedger({
                 formOnlineMinutes(form) > 0
                   ? formOnlineMinutes(form)
                   : undefined,
+              platform: form.platform,
               memo: form.memo.trim() || undefined,
             }
           : {
@@ -242,9 +247,11 @@ export function EntryLedger({
                     {entry.description}
                   </span>
                   <span className="block text-xs tracking-wide text-[var(--game-sub)]">
-                    {entry.receiptKey
-                      ? `${entry.category} · レシートあり`
-                      : entry.category}
+                    {entry.kind === "income"
+                      ? `${entry.category} · ${platformLabel[entry.platform ?? "uber"]}`
+                      : entry.receiptKey
+                        ? `${entry.category} · レシートあり`
+                        : entry.category}
                   </span>
                   {entry.kind === "expense" &&
                   entry.businessAmount !== null &&
@@ -384,6 +391,18 @@ export function EntryLedger({
                   />
                 </div>
               </div>
+
+              {editing.kind === "income" ? (
+                <div>
+                  <div className="mb-2 text-xs tracking-widest text-[var(--game-sub)]">
+                    サービス
+                  </div>
+                  <PlatformPicker
+                    onChange={(platform) => updateForm({ platform })}
+                    value={form.platform}
+                  />
+                </div>
+              ) : null}
 
               {editing.kind === "income" ? (
                 <div className="grid grid-cols-2 gap-3">

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "配達収支台帳",
     short_name: "収支台帳",
-    description: "Uber Eats 配達パートナー向けの収支管理アプリ",
+    description: "フードデリバリー配達パートナー向けの収支管理アプリ",
     lang: "ja",
     start_url: "/",
     scope: "/",

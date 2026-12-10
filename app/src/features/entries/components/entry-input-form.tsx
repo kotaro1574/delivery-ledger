@@ -1,5 +1,6 @@
 "use client";
 
+import type { Platform } from "@server/lib/platforms";
 import {
   Calendar as CalendarIcon,
   Camera,
@@ -22,6 +23,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { PlatformPicker } from "@/features/entries/components/platform-picker";
 import {
   formatDateLabel,
   formatDateString,
@@ -130,6 +132,7 @@ export function EntryInputForm() {
   const [dateOpen, setDateOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [categoryCode, setCategoryCode] = useState("601");
+  const [platform, setPlatform] = useState<Platform>("uber");
   const [deliveries, setDeliveries] = useState("");
   const [onlineHours, setOnlineHours] = useState("");
   const [onlineMinutes, setOnlineMinutes] = useState("");
@@ -249,6 +252,7 @@ export function EntryInputForm() {
               deliveries: deliveryCount > 0 ? deliveryCount : undefined,
               onlineMinutes:
                 totalOnlineMinutes > 0 ? totalOnlineMinutes : undefined,
+              platform,
               memo: memo.trim() || undefined,
             }
           : {
@@ -363,6 +367,21 @@ export function EntryInputForm() {
             </PopoverContent>
           </Popover>
         </div>
+
+        {mode === "income" ? (
+          <div className="mb-5">
+            <div className="mb-2 text-xs tracking-widest text-[var(--game-sub)]">
+              サービス
+            </div>
+            <PlatformPicker
+              onChange={(next) => {
+                setPlatform(next);
+                setSaved(false);
+              }}
+              value={platform}
+            />
+          </div>
+        ) : null}
 
         <label
           className="mb-2 block text-xs tracking-widest text-[var(--game-sub)]"

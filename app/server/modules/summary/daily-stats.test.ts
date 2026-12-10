@@ -18,6 +18,56 @@ describe("buildDailyStats", () => {
     ]);
   });
 
+  it("同じ日にUberと出前館を掛け持ちしたら、稼働時間は長いほうのサービスの時間にする", () => {
+    expect(
+      buildDailyStats({
+        detailRows: [
+          {
+            date: "2026-12-10",
+            platform: "uber",
+            deliveries: 8,
+            onlineMinutes: 240,
+          },
+          {
+            date: "2026-12-10",
+            platform: "demaecan",
+            deliveries: 3,
+            onlineMinutes: 180,
+          },
+        ],
+        legacyRows: [],
+      }),
+    ).toEqual([{ date: "2026-12-10", deliveries: 11, onlineMinutes: 240 }]);
+  });
+
+  it("同じサービスを1日に2回入れたら、そのサービスの時間は足す", () => {
+    expect(
+      buildDailyStats({
+        detailRows: [
+          {
+            date: "2026-12-10",
+            platform: "uber",
+            deliveries: 4,
+            onlineMinutes: 120,
+          },
+          {
+            date: "2026-12-10",
+            platform: "uber",
+            deliveries: 4,
+            onlineMinutes: 150,
+          },
+          {
+            date: "2026-12-10",
+            platform: "demaecan",
+            deliveries: 3,
+            onlineMinutes: 200,
+          },
+        ],
+        legacyRows: [],
+      }),
+    ).toEqual([{ date: "2026-12-10", deliveries: 11, onlineMinutes: 270 }]);
+  });
+
   it("明細に実績がある日は旧データを使わず、ない日は旧データを使う", () => {
     expect(
       buildDailyStats({
