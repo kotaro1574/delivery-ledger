@@ -103,6 +103,58 @@ function WorkDetail({
   );
 }
 
+function AmountCells({
+  amounts,
+  view,
+  large = false,
+}: {
+  amounts: { revenue: number; expense: number; profit: number };
+  view: TrendView;
+  large?: boolean;
+}) {
+  const cells = [
+    {
+      label: "うりあげ",
+      value: amounts.revenue,
+      className: "text-[var(--game-income)]",
+      shown: view !== "expense",
+    },
+    {
+      label: "事業経費",
+      value: amounts.expense,
+      className: "text-[var(--game-expense)]",
+      shown: view === "all" || view === "expense",
+    },
+    {
+      label: "利益",
+      value: amounts.profit,
+      className: "",
+      shown: view === "all",
+    },
+  ].filter((cell) => cell.shown);
+
+  return (
+    <dl className="mt-2 grid grid-cols-3 gap-2">
+      {cells.map((cell) => (
+        <div key={cell.label}>
+          <dt className="text-xs tracking-widest text-[var(--game-sub)]">
+            {cell.label}
+          </dt>
+          <dd
+            className={cn(
+              "font-mono font-bold",
+              large ? "text-lg sm:text-xl" : "text-sm",
+              cell.className,
+            )}
+          >
+            {yen(cell.value)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function DayDetail({
   point,
   view,
@@ -113,26 +165,6 @@ function DayDetail({
   work: SummaryModel.DailyStat | undefined;
 }) {
   const active = isActiveDay(point);
-  const cells = [
-    {
-      label: "うりあげ",
-      value: point.revenue,
-      className: "text-[var(--game-income)]",
-      shown: view !== "expense",
-    },
-    {
-      label: "事業経費",
-      value: point.expense,
-      className: "text-[var(--game-expense)]",
-      shown: view === "all" || view === "expense",
-    },
-    {
-      label: "利益",
-      value: point.profit,
-      className: "",
-      shown: view === "all",
-    },
-  ].filter((cell) => cell.shown);
 
   return (
     <div
@@ -156,20 +188,7 @@ function DayDetail({
           ひづけを タップで きりかえ
         </div>
       </div>
-      {active ? (
-        <dl className="mt-2 grid grid-cols-3 gap-2">
-          {cells.map((cell) => (
-            <div key={cell.label}>
-              <dt className="text-xs tracking-widest text-[var(--game-sub)]">
-                {cell.label}
-              </dt>
-              <dd className={cn("font-mono text-sm font-bold", cell.className)}>
-                {yen(cell.value)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      {active ? <AmountCells amounts={point} view={view} /> : null}
       {active && work ? (
         <WorkDetail revenue={point.revenue} work={work} />
       ) : null}
@@ -287,6 +306,14 @@ export function DailyTrendCard({
         ]
       : trendHighlights(view, trend.points, visibleEntries);
   const activePoints = trend.points.filter(isActiveDay);
+  const periodTotal = trend.points.reduce(
+    (total, point) => ({
+      revenue: total.revenue + point.revenue,
+      expense: total.expense + point.expense,
+      profit: total.profit + point.profit,
+    }),
+    { revenue: 0, expense: 0, profit: 0 },
+  );
   const selectedPoint =
     trend.points.find((point) => point.date === selectedDate) ??
     activePoints.at(-1) ??
@@ -356,6 +383,18 @@ export function DailyTrendCard({
           </fieldset>
         ) : null}
       </div>
+
+      {week ? (
+        <div
+          className="border-t-2 border-dashed border-[var(--game-line)]/40 px-4 pt-3 pb-3"
+          data-testid="daily-trend-total"
+        >
+          <div className="text-xs tracking-widest text-[var(--game-sub)]">
+            {week.label} の ごうけい
+          </div>
+          <AmountCells amounts={periodTotal} large view={view} />
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap justify-end gap-3 px-4 pb-2 text-xs text-[var(--game-sub)]">
         {legendItems

@@ -362,4 +362,44 @@ describe("DailyTrendCard", () => {
         .map((button) => button.textContent),
     ).toEqual(["ぜんぶ", "Uber", "経費"]);
   });
+
+  it("週を選ぶとその週のうりあげ・事業経費・利益の合計を出す", async () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
+
+    expect(screen.queryByTestId("daily-trend-total")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "6/8〜14" }));
+
+    const total = screen.getByTestId("daily-trend-total");
+    expect(total).toHaveTextContent("6/8〜14 の ごうけい");
+    expect(within(total).getByText("¥10,400")).toBeInTheDocument();
+    expect(within(total).getByText("¥564")).toBeInTheDocument();
+    expect(within(total).getByText("¥9,836")).toBeInTheDocument();
+  });
+
+  it("週とサービスを選ぶとそのサービスのうりあげ合計だけを出す", async () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "6/8〜14" }));
+    const views = screen.getByRole("group", { name: "みる もの" });
+    await userEvent.click(within(views).getByRole("button", { name: "Uber" }));
+
+    const total = screen.getByTestId("daily-trend-total");
+    expect(within(total).getByText("¥10,400")).toBeInTheDocument();
+    expect(within(total).queryByText("事業経費")).not.toBeInTheDocument();
+    expect(within(total).queryByText("利益")).not.toBeInTheDocument();
+  });
 });
