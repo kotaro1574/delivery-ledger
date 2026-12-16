@@ -134,6 +134,7 @@ export function LedgerDashboard({
         entries={entries}
         month={month}
         stats={summary.dailyStats}
+        today={today}
       />
 
       <GameWindow className="px-0 pb-1" title="経費内訳（事業分）">

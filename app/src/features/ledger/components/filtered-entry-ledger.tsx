@@ -5,7 +5,7 @@ import type { EntriesModel } from "@server/modules/entries/model";
 import type { WeatherKind } from "@server/modules/weather/analysis";
 import { useState } from "react";
 import { EntryLedger } from "@/features/ledger/components/entry-ledger";
-import { cn } from "@/lib/utils";
+import { chipClass } from "@/features/ledger/utils/chip-class";
 
 type KindFilter = "all" | EntriesModel.Item["kind"];
 
@@ -22,15 +22,6 @@ const kindTabs: { value: KindFilter; label: string; empty: string }[] = [
     empty: "この つきの けいひは まだ ない",
   },
 ];
-
-function chipClass(active: boolean) {
-  return cn(
-    "inline-flex h-9 shrink-0 items-center gap-1 rounded-[4px] border-2 px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--game-gold)]",
-    active
-      ? "border-[var(--game-gold)] text-[var(--game-gold)]"
-      : "border-[var(--game-line)]/60 text-[var(--game-line)] hover:text-[var(--game-gold)]",
-  );
-}
 
 export function FilteredEntryLedger({
   entries,
