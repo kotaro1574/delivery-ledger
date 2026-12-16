@@ -53,7 +53,14 @@ const stats = [{ date: "2026-06-12", deliveries: 5, onlineMinutes: 150 }];
 
 describe("DailyTrendCard", () => {
   it("選んだ日のはたらいた時間・時給・配達件数を表示する", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     const detail = screen.getByTestId("daily-trend-detail");
     expect(within(detail).getByText("2時間30分")).toBeInTheDocument();
@@ -62,7 +69,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("はたらいた記録がない日は時間・時給・件数を出さない", async () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     await userEvent.click(
       screen.getByRole("button", { name: "6/9(火)の収支詳細" }),
@@ -73,7 +87,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("最後の稼働日の内訳を最初から表示する", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     const detail = screen.getByTestId("daily-trend-detail");
     expect(within(detail).getByText("6/12")).toBeInTheDocument();
@@ -85,7 +106,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("日付をタップするとその日の売上・事業経費・利益を表示する", async () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     await userEvent.click(
       screen.getByRole("button", { name: "6/9(火)の収支詳細" }),
@@ -100,7 +128,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("稼働していない日をタップすると記録なしと表示する", async () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     await userEvent.click(
       screen.getByRole("button", { name: "6/10(水)の収支詳細" }),
@@ -114,7 +149,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("全日分の日付と曜日を2段で並べ、横スクロールできる", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     const chart = screen.getByTestId("daily-trend-chart-area");
     const days = within(chart).getAllByRole("button");
@@ -130,14 +172,28 @@ describe("DailyTrendCard", () => {
   });
 
   it("金額の目盛りを表示する", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     expect(screen.getByText("8,000")).toBeInTheDocument();
     expect(screen.getByText("4,000")).toBeInTheDocument();
   });
 
   it("記録が無い月は空表示にする", () => {
-    render(<DailyTrendCard entries={[]} month="2026-06" stats={[]} />);
+    render(
+      <DailyTrendCard
+        entries={[]}
+        month="2026-06"
+        stats={[]}
+        today="2026-06-30"
+      />,
+    );
 
     expect(
       screen.getByText("この つきの きろくは まだ ない"),
@@ -145,7 +201,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("記録のない日の日付も紺の背景で読める濃さで表示する", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     const day = within(
       screen.getByRole("button", { name: "6/10(水)の収支詳細" }),
@@ -154,7 +217,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("週を選ぶとその週の7日だけを表示して、数字もその週で計算する", async () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     const period = screen.getByRole("group", { name: "きかん" });
     expect(
@@ -176,7 +246,14 @@ describe("DailyTrendCard", () => {
   });
 
   it("記録のない週を選んでも表を出し、その週の初日を選ぶ", async () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "6/22〜28" }));
 
@@ -187,7 +264,7 @@ describe("DailyTrendCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("サービスを選ぶとそのサービスの売上と、すべての経費で計算する", async () => {
+  it("サービスを選ぶとそのサービスの売上だけを出し、経費と利益は出さない", async () => {
     const mixed: EntriesModel.Item[] = [
       ...entries,
       {
@@ -203,34 +280,86 @@ describe("DailyTrendCard", () => {
         businessAmount: null,
       },
     ];
-    render(<DailyTrendCard entries={mixed} month="2026-06" stats={stats} />);
-
-    const services = screen.getByRole("group", { name: "サービス" });
-    await userEvent.click(
-      within(services).getByRole("button", { name: "出前館" }),
+    render(
+      <DailyTrendCard
+        entries={mixed}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
     );
+
+    const views = screen.getByRole("group", { name: "みる もの" });
     await userEvent.click(
-      screen.getByRole("button", { name: "6/12(金)の収支詳細" }),
+      within(views).getByRole("button", { name: "出前館" }),
     );
 
     const detail = screen.getByTestId("daily-trend-detail");
-    expect(within(detail).getAllByText("¥3,000")).toHaveLength(2);
+    expect(within(detail).getByText("6/12")).toBeInTheDocument();
+    expect(within(detail).getByText("¥3,000")).toBeInTheDocument();
     expect(within(detail).getByText("2時間")).toBeInTheDocument();
     expect(within(detail).getByText("¥1,500")).toBeInTheDocument();
-    expect(within(detail).getByText("2件")).toBeInTheDocument();
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "6/9(火)の収支詳細" }),
-    );
-    expect(within(detail).getByText("¥564")).toBeInTheDocument();
-    expect(within(detail).getByText("¥-564")).toBeInTheDocument();
+    expect(within(detail).queryByText("事業経費")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("利益")).not.toBeInTheDocument();
+    expect(screen.getByText("最高うりあげ日")).toBeInTheDocument();
+    expect(screen.queryByText("事業経費 ÷ 売上")).not.toBeInTheDocument();
   });
 
-  it("出前館の記録がない月はサービスのボタンを出さない", () => {
-    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+  it("経費 を選ぶと経費だけを出す", async () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
 
+    const views = screen.getByRole("group", { name: "みる もの" });
+    await userEvent.click(within(views).getByRole("button", { name: "経費" }));
+
+    const detail = screen.getByTestId("daily-trend-detail");
+    expect(within(detail).getByText("6/9")).toBeInTheDocument();
+    expect(within(detail).getByText("¥564")).toBeInTheDocument();
+    expect(within(detail).queryByText("うりあげ")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("じきゅう")).not.toBeInTheDocument();
+    expect(screen.getByText("最高経費日")).toBeInTheDocument();
+    expect(screen.queryByText(/^-/)).not.toBeInTheDocument();
+  });
+
+  it("まだ来ていない週のボタンは出さない", () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-16"
+      />,
+    );
+
+    const period = screen.getByRole("group", { name: "きかん" });
     expect(
-      screen.queryByRole("group", { name: "サービス" }),
-    ).not.toBeInTheDocument();
+      within(period)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["1ヶ月", "6/1〜7", "6/8〜14", "6/15〜21"]);
+  });
+
+  it("記録がある種類のボタンだけを出す", () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
+
+    const views = screen.getByRole("group", { name: "みる もの" });
+    expect(
+      within(views)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["ぜんぶ", "Uber", "経費"]);
   });
 });

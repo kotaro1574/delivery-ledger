@@ -1,6 +1,12 @@
 import type { EntriesModel } from "@server/modules/entries/model";
 import { describe, expect, it } from "vitest";
-import { entriesForPlatform, monthWeeks, platformWork } from "./trend-filter";
+import { buildDailyTrend } from "./daily-trend";
+import {
+  entriesForView,
+  monthWeeks,
+  platformWork,
+  trendHighlights,
+} from "./trend-filter";
 
 const base = {
   category: "売上高",
@@ -77,18 +83,71 @@ describe("monthWeeks", () => {
   });
 });
 
-describe("entriesForPlatform", () => {
-  it("サービスを選ぶとそのサービスの収入と、すべての経費を残す", () => {
-    expect(
-      entriesForPlatform(entries, "uber").map((entry) => entry.id),
-    ).toEqual(["u1", "old", "e1"]);
-    expect(
-      entriesForPlatform(entries, "demaecan").map((entry) => entry.id),
-    ).toEqual(["d1", "e1"]);
+describe("entriesForView", () => {
+  it("ぜんぶ はそのまま返す", () => {
+    expect(entriesForView(entries, "all")).toBe(entries);
   });
 
-  it("サービスを選ばなければそのまま返す", () => {
-    expect(entriesForPlatform(entries, null)).toBe(entries);
+  it("サービスを選ぶとそのサービスの収入だけにする", () => {
+    expect(entriesForView(entries, "uber").map((entry) => entry.id)).toEqual([
+      "u1",
+      "old",
+    ]);
+    expect(
+      entriesForView(entries, "demaecan").map((entry) => entry.id),
+    ).toEqual(["d1"]);
+  });
+
+  it("経費 を選ぶと経費だけにする", () => {
+    expect(entriesForView(entries, "expense").map((entry) => entry.id)).toEqual(
+      ["e1"],
+    );
+  });
+});
+
+describe("monthWeeks with today", () => {
+  it("今日より先に始まる週は返さない", () => {
+    expect(
+      monthWeeks("2026-12", "2026-12-16").map((week) => week.label),
+    ).toEqual(["12/1〜6", "12/7〜13", "12/14〜20"]);
+  });
+});
+
+describe("trendHighlights", () => {
+  const trendOf = (view: Parameters<typeof entriesForView>[1]) =>
+    buildDailyTrend("2026-12", entriesForView(entries, view)).points;
+
+  it("サービスを選ぶと 最高うりあげ日・平均うりあげ・じきゅう を出す", () => {
+    expect(
+      trendHighlights("uber", trendOf("uber"), entriesForView(entries, "uber")),
+    ).toEqual([
+      {
+        title: "最高うりあげ日",
+        value: "12/10",
+        weekday: "木",
+        sub: "¥9,800",
+      },
+      {
+        title: "平均うりあげ",
+        value: "¥8,400",
+        sub: "はたらいた ひの へいきん",
+      },
+      { title: "じきゅう", value: "¥1,867", sub: "うりあげ ÷ かどう時間" },
+    ]);
+  });
+
+  it("経費 を選ぶと 最高経費日・経費の合計・経費の日数 を出す", () => {
+    expect(
+      trendHighlights(
+        "expense",
+        trendOf("expense"),
+        entriesForView(entries, "expense"),
+      ),
+    ).toEqual([
+      { title: "最高経費日", value: "12/10", weekday: "木", sub: "¥800" },
+      { title: "経費の合計", value: "¥800", sub: "事業分" },
+      { title: "経費の日数", value: "1日", sub: "経費が あった ひ" },
+    ]);
   });
 });
 

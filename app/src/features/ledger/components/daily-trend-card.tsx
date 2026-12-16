@@ -1,6 +1,6 @@
 "use client";
 
-import { type Platform, platformLabel, platforms } from "@server/lib/platforms";
+import { platformLabel, platforms } from "@server/lib/platforms";
 import type { EntriesModel } from "@server/modules/entries/model";
 import type { SummaryModel } from "@server/modules/summary/model";
 import { useState } from "react";
@@ -15,9 +15,12 @@ import {
   isActiveDay,
 } from "@/features/ledger/utils/daily-trend";
 import {
-  entriesForPlatform,
+  entriesForView,
   monthWeeks,
   platformWork,
+  type TrendHighlight,
+  type TrendView,
+  trendHighlights,
 } from "@/features/ledger/utils/trend-filter";
 import { cn } from "@/lib/utils";
 
@@ -102,12 +105,34 @@ function WorkDetail({
 
 function DayDetail({
   point,
+  view,
   work,
 }: {
   point: DailyTrendPoint;
+  view: TrendView;
   work: SummaryModel.DailyStat | undefined;
 }) {
   const active = isActiveDay(point);
+  const cells = [
+    {
+      label: "うりあげ",
+      value: point.revenue,
+      className: "text-[var(--game-income)]",
+      shown: view !== "expense",
+    },
+    {
+      label: "事業経費",
+      value: point.expense,
+      className: "text-[var(--game-expense)]",
+      shown: view === "all" || view === "expense",
+    },
+    {
+      label: "利益",
+      value: point.profit,
+      className: "",
+      shown: view === "all",
+    },
+  ].filter((cell) => cell.shown);
 
   return (
     <div
@@ -133,28 +158,16 @@ function DayDetail({
       </div>
       {active ? (
         <dl className="mt-2 grid grid-cols-3 gap-2">
-          <div>
-            <dt className="text-xs tracking-widest text-[var(--game-sub)]">
-              うりあげ
-            </dt>
-            <dd className="font-mono text-sm font-bold text-[var(--game-income)]">
-              {yen(point.revenue)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-widest text-[var(--game-sub)]">
-              事業経費
-            </dt>
-            <dd className="font-mono text-sm font-bold text-[var(--game-expense)]">
-              {yen(point.expense)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-widest text-[var(--game-sub)]">
-              利益
-            </dt>
-            <dd className="font-mono text-sm font-bold">{yen(point.profit)}</dd>
-          </div>
+          {cells.map((cell) => (
+            <div key={cell.label}>
+              <dt className="text-xs tracking-widest text-[var(--game-sub)]">
+                {cell.label}
+              </dt>
+              <dd className={cn("font-mono text-sm font-bold", cell.className)}>
+                {yen(cell.value)}
+              </dd>
+            </div>
+          ))}
         </dl>
       ) : null}
       {active && work ? (
@@ -169,19 +182,73 @@ function DayDetail({
   );
 }
 
+const viewLabel: Record<TrendView, string> = {
+  all: "ぜんぶ",
+  ...platformLabel,
+  expense: "経費",
+};
+
+const legendItems = [
+  {
+    label: "うりあげ",
+    mark: "size-2 bg-[var(--game-income)]",
+    views: ["all", ...platforms],
+  },
+  {
+    label: "事業経費",
+    mark: "size-2 bg-[var(--game-expense)]",
+    views: ["all", "expense"],
+  },
+  { label: "利益", mark: "h-0.5 w-4 bg-[var(--game-gold)]", views: ["all"] },
+] satisfies { label: string; mark: string; views: TrendView[] }[];
+
+function HighlightTile({
+  item,
+  last,
+}: {
+  item: TrendHighlight;
+  last: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "p-3 sm:p-4",
+        !last && "border-r-2 border-dashed border-[var(--game-line)]/40",
+      )}
+    >
+      <div className="mb-1 text-xs tracking-widest text-[var(--game-sub)]">
+        {item.title}
+      </div>
+      <div className="font-mono text-xl font-bold sm:text-2xl">
+        {item.value}
+        {item.weekday ? (
+          <span className="ml-0.5 text-xs text-[var(--game-sub)]">
+            ({item.weekday})
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-1 font-mono text-xs text-[var(--game-sub)]">
+        {item.sub}
+      </div>
+    </div>
+  );
+}
+
 export function DailyTrendCard({
   month,
   entries,
   stats,
+  today,
 }: {
   month: string;
   entries: EntriesModel.Item[];
   stats: SummaryModel.DailyStat[];
+  today: string;
 }) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [weekStart, setWeekStart] = useState<string | null>(null);
-  const [platform, setPlatform] = useState<Platform | null>(null);
-  const weeks = monthWeeks(month);
+  const [view, setView] = useState<TrendView>("all");
+  const weeks = monthWeeks(month, today);
   const week = weeks.find((item) => item.start === weekStart);
   const incomePlatforms = platforms.filter((value) =>
     entries.some(
@@ -189,26 +256,54 @@ export function DailyTrendCard({
         entry.kind === "income" && (entry.platform ?? "uber") === value,
     ),
   );
-  const trend = buildDailyTrend(
-    month,
-    entriesForPlatform(entries, platform),
-    week,
-  );
+  const views: TrendView[] = [
+    "all",
+    ...incomePlatforms,
+    ...(entries.some((entry) => entry.kind === "expense")
+      ? (["expense"] as const)
+      : []),
+  ];
+  const visibleEntries = entriesForView(entries, view);
+  const trend = buildDailyTrend(month, visibleEntries, week);
+  const highlights: TrendHighlight[] =
+    view === "all"
+      ? [
+          {
+            title: "最高利益日",
+            value: trend.bestProfitDay?.label ?? "-",
+            weekday: trend.bestProfitDay?.weekdayLabel,
+            sub: yen(trend.bestProfitDay?.profit ?? 0),
+          },
+          {
+            title: "平均利益",
+            value: yen(trend.averageProfit),
+            sub: "はたらいた ひの へいきん",
+          },
+          {
+            title: "経費率",
+            value: `${trend.expenseRate}%`,
+            sub: "事業経費 ÷ 売上",
+          },
+        ]
+      : trendHighlights(view, trend.points, visibleEntries);
   const activePoints = trend.points.filter(isActiveDay);
   const selectedPoint =
     trend.points.find((point) => point.date === selectedDate) ??
     activePoints.at(-1) ??
     (week ? trend.points[0] : null);
-  const workFor = (date: string) =>
-    platform === null
-      ? stats.find((stat) => stat.date === date)
-      : platformWork(entries, date, platform);
+  const workFor = (date: string) => {
+    if (view === "all") {
+      return stats.find((stat) => stat.date === date);
+    }
+    return view === "expense" ? undefined : platformWork(entries, date, view);
+  };
   const axis = buildAmountAxis(
-    trend.points.flatMap((point) => [
-      point.revenue,
-      point.expense,
-      point.profit,
-    ]),
+    trend.points.flatMap((point) => {
+      if (view === "all") {
+        return [point.revenue, point.expense, point.profit];
+      }
+      return [view === "expense" ? point.expense : point.revenue];
+    }),
   );
   const range = axis.max - axis.min;
   const percent = (value: number) => ((value - axis.min) / range) * 100;
@@ -242,28 +337,20 @@ export function DailyTrendCard({
             </button>
           ))}
         </fieldset>
-        {incomePlatforms.length > 1 ? (
+        {views.length > 2 ? (
           <fieldset
-            aria-label="サービス"
-            className="m-0 flex gap-2 border-0 p-0"
+            aria-label="みる もの"
+            className="m-0 flex flex-wrap gap-2 border-0 p-0"
           >
-            <button
-              aria-pressed={platform === null}
-              className={chipClass(platform === null)}
-              onClick={() => setPlatform(null)}
-              type="button"
-            >
-              ぜんぶ
-            </button>
-            {incomePlatforms.map((value) => (
+            {views.map((value) => (
               <button
-                aria-pressed={platform === value}
-                className={chipClass(platform === value)}
+                aria-pressed={view === value}
+                className={chipClass(view === value)}
                 key={value}
-                onClick={() => setPlatform(value)}
+                onClick={() => setView(value)}
                 type="button"
               >
-                {platformLabel[value]}
+                {viewLabel[value]}
               </button>
             ))}
           </fieldset>
@@ -271,60 +358,25 @@ export function DailyTrendCard({
       </div>
 
       <div className="flex flex-wrap justify-end gap-3 px-4 pb-2 text-xs text-[var(--game-sub)]">
-        <span className="inline-flex items-center gap-1">
-          <span className="size-2 bg-[var(--game-income)]" />
-          うりあげ
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="size-2 bg-[var(--game-expense)]" />
-          事業経費
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-0.5 w-4 bg-[var(--game-gold)]" />
-          利益
-        </span>
+        {legendItems
+          .filter((item) => item.views.some((value) => value === view))
+          .map((item) => (
+            <span className="inline-flex items-center gap-1" key={item.label}>
+              <span className={item.mark} />
+              {item.label}
+            </span>
+          ))}
       </div>
 
       <div>
         <div className="grid grid-cols-3 border-y-2 border-dashed border-[var(--game-line)]/40">
-          <div className="border-r-2 border-dashed border-[var(--game-line)]/40 p-3 sm:p-4">
-            <div className="mb-1 text-xs tracking-widest text-[var(--game-sub)]">
-              最高利益日
-            </div>
-            <div className="font-mono text-xl font-bold sm:text-2xl">
-              {trend.bestProfitDay?.label ?? "-"}
-              {trend.bestProfitDay ? (
-                <span className="ml-0.5 text-xs text-[var(--game-sub)]">
-                  ({trend.bestProfitDay.weekdayLabel})
-                </span>
-              ) : null}
-            </div>
-            <div className="mt-1 font-mono text-xs text-[var(--game-sub)]">
-              {yen(trend.bestProfitDay?.profit ?? 0)}
-            </div>
-          </div>
-          <div className="border-r-2 border-dashed border-[var(--game-line)]/40 p-3 sm:p-4">
-            <div className="mb-1 text-xs tracking-widest text-[var(--game-sub)]">
-              平均利益
-            </div>
-            <div className="font-mono text-xl font-bold sm:text-2xl">
-              {yen(trend.averageProfit)}
-            </div>
-            <div className="mt-1 font-mono text-xs text-[var(--game-sub)]">
-              はたらいた ひの へいきん
-            </div>
-          </div>
-          <div className="p-3 sm:p-4">
-            <div className="mb-1 text-xs tracking-widest text-[var(--game-sub)]">
-              経費率
-            </div>
-            <div className="font-mono text-xl font-bold sm:text-2xl">
-              {trend.expenseRate}%
-            </div>
-            <div className="mt-1 font-mono text-xs text-[var(--game-sub)]">
-              事業経費 ÷ 売上
-            </div>
-          </div>
+          {highlights.map((item, index) => (
+            <HighlightTile
+              item={item}
+              key={item.title}
+              last={index === highlights.length - 1}
+            />
+          ))}
         </div>
 
         {selectedPoint ? (
@@ -450,60 +502,65 @@ export function DailyTrendCard({
                     );
                   })}
 
-                  <svg
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-48 w-full"
-                    preserveAspectRatio="none"
-                    viewBox={`0 0 ${trend.points.length} 100`}
-                  >
-                    {segments.map((segment) => (
-                      <line
-                        key={segment.from}
-                        opacity={segment.bridgesRestDays ? 0.4 : 1}
-                        stroke="var(--game-gold)"
-                        strokeDasharray={
-                          segment.bridgesRestDays ? "2 4" : undefined
-                        }
-                        strokeLinecap="square"
-                        strokeWidth={segment.bridgesRestDays ? 1.5 : 2}
-                        vectorEffect="non-scaling-stroke"
-                        x1={segment.from + 0.5}
-                        x2={segment.to + 0.5}
-                        y1={100 - percent(trend.points[segment.from].profit)}
-                        y2={100 - percent(trend.points[segment.to].profit)}
-                      />
-                    ))}
-                  </svg>
+                  {view === "all" ? (
+                    <svg
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-48 w-full"
+                      preserveAspectRatio="none"
+                      viewBox={`0 0 ${trend.points.length} 100`}
+                    >
+                      {segments.map((segment) => (
+                        <line
+                          key={segment.from}
+                          opacity={segment.bridgesRestDays ? 0.4 : 1}
+                          stroke="var(--game-gold)"
+                          strokeDasharray={
+                            segment.bridgesRestDays ? "2 4" : undefined
+                          }
+                          strokeLinecap="square"
+                          strokeWidth={segment.bridgesRestDays ? 1.5 : 2}
+                          vectorEffect="non-scaling-stroke"
+                          x1={segment.from + 0.5}
+                          x2={segment.to + 0.5}
+                          y1={100 - percent(trend.points[segment.from].profit)}
+                          y2={100 - percent(trend.points[segment.to].profit)}
+                        />
+                      ))}
+                    </svg>
+                  ) : null}
 
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 flex h-48"
-                  >
-                    {trend.points.map((point) => (
-                      <span
-                        className="relative min-w-8 flex-1 basis-0"
-                        key={point.date}
-                      >
-                        {isActiveDay(point) ? (
-                          <span
-                            className={cn(
-                              "absolute left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 border-2 border-[var(--game-gold)]",
-                              point.date === selectedPoint.date
-                                ? "bg-[var(--game-gold)]"
-                                : "bg-[var(--game-bg)]",
-                            )}
-                            style={{ bottom: `${percent(point.profit)}%` }}
-                          />
-                        ) : null}
-                      </span>
-                    ))}
-                  </div>
+                  {view === "all" ? (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 flex h-48"
+                    >
+                      {trend.points.map((point) => (
+                        <span
+                          className="relative min-w-8 flex-1 basis-0"
+                          key={point.date}
+                        >
+                          {isActiveDay(point) ? (
+                            <span
+                              className={cn(
+                                "absolute left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 border-2 border-[var(--game-gold)]",
+                                point.date === selectedPoint.date
+                                  ? "bg-[var(--game-gold)]"
+                                  : "bg-[var(--game-bg)]",
+                              )}
+                              style={{ bottom: `${percent(point.profit)}%` }}
+                            />
+                          ) : null}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </fieldset>
               </div>
             </div>
 
             <DayDetail
               point={selectedPoint}
+              view={view}
               work={workFor(selectedPoint.date)}
             />
           </>
