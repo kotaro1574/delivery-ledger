@@ -1,9 +1,11 @@
 "use client";
 
+import { type Platform, platformLabel, platforms } from "@server/lib/platforms";
 import type { EntriesModel } from "@server/modules/entries/model";
 import type { SummaryModel } from "@server/modules/summary/model";
 import { useState } from "react";
 import { GameWindow } from "@/components/game/game-window";
+import { chipClass } from "@/features/ledger/utils/chip-class";
 import {
   buildAmountAxis,
   buildDailyTrend,
@@ -12,6 +14,11 @@ import {
   type DailyTrendPoint,
   isActiveDay,
 } from "@/features/ledger/utils/daily-trend";
+import {
+  entriesForPlatform,
+  monthWeeks,
+  platformWork,
+} from "@/features/ledger/utils/trend-filter";
 import { cn } from "@/lib/utils";
 
 const SATURDAY = 6;
@@ -172,12 +179,30 @@ export function DailyTrendCard({
   stats: SummaryModel.DailyStat[];
 }) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const trend = buildDailyTrend(month, entries);
+  const [weekStart, setWeekStart] = useState<string | null>(null);
+  const [platform, setPlatform] = useState<Platform | null>(null);
+  const weeks = monthWeeks(month);
+  const week = weeks.find((item) => item.start === weekStart);
+  const incomePlatforms = platforms.filter((value) =>
+    entries.some(
+      (entry) =>
+        entry.kind === "income" && (entry.platform ?? "uber") === value,
+    ),
+  );
+  const trend = buildDailyTrend(
+    month,
+    entriesForPlatform(entries, platform),
+    week,
+  );
   const activePoints = trend.points.filter(isActiveDay);
   const selectedPoint =
     trend.points.find((point) => point.date === selectedDate) ??
     activePoints.at(-1) ??
-    null;
+    (week ? trend.points[0] : null);
+  const workFor = (date: string) =>
+    platform === null
+      ? stats.find((stat) => stat.date === date)
+      : platformWork(entries, date, platform);
   const axis = buildAmountAxis(
     trend.points.flatMap((point) => [
       point.revenue,
@@ -192,6 +217,59 @@ export function DailyTrendCard({
 
   return (
     <GameWindow className="px-0 pb-0" title="ひごとの しゅうし">
+      <div className="space-y-2 px-4 pb-3">
+        <fieldset
+          aria-label="きかん"
+          className="-mx-1 m-0 flex gap-2 overflow-x-auto border-0 px-1 pb-1"
+        >
+          <button
+            aria-pressed={week === undefined}
+            className={chipClass(week === undefined)}
+            onClick={() => setWeekStart(null)}
+            type="button"
+          >
+            1ヶ月
+          </button>
+          {weeks.map((item) => (
+            <button
+              aria-pressed={week?.start === item.start}
+              className={chipClass(week?.start === item.start)}
+              key={item.start}
+              onClick={() => setWeekStart(item.start)}
+              type="button"
+            >
+              {item.label}
+            </button>
+          ))}
+        </fieldset>
+        {incomePlatforms.length > 1 ? (
+          <fieldset
+            aria-label="サービス"
+            className="m-0 flex gap-2 border-0 p-0"
+          >
+            <button
+              aria-pressed={platform === null}
+              className={chipClass(platform === null)}
+              onClick={() => setPlatform(null)}
+              type="button"
+            >
+              ぜんぶ
+            </button>
+            {incomePlatforms.map((value) => (
+              <button
+                aria-pressed={platform === value}
+                className={chipClass(platform === value)}
+                key={value}
+                onClick={() => setPlatform(value)}
+                type="button"
+              >
+                {platformLabel[value]}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
+      </div>
+
       <div className="flex flex-wrap justify-end gap-3 px-4 pb-2 text-xs text-[var(--game-sub)]">
         <span className="inline-flex items-center gap-1">
           <span className="size-2 bg-[var(--game-income)]" />
@@ -272,7 +350,7 @@ export function DailyTrendCard({
               <div
                 className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain border-l-2 border-[var(--game-line)]/40 pt-4"
                 data-testid="daily-trend-scroll"
-                key={month}
+                key={`${month}-${week?.start ?? "all"}`}
                 ref={centerPressedDay}
               >
                 <fieldset
@@ -299,7 +377,7 @@ export function DailyTrendCard({
                     ))}
                   </div>
 
-                  {trend.points.map((point) => {
+                  {trend.points.map((point, index) => {
                     const selected = point.date === selectedPoint.date;
                     const weekend =
                       point.weekday === SATURDAY || point.weekday === SUNDAY;
@@ -313,7 +391,7 @@ export function DailyTrendCard({
                           weekend && "bg-white/[0.04]",
                           selected && "bg-white/[0.12]",
                           point.weekday === 1 &&
-                            point.day > 1 &&
+                            index > 0 &&
                             "border-l border-[var(--game-line)]/20",
                         )}
                         key={point.date}
@@ -426,7 +504,7 @@ export function DailyTrendCard({
 
             <DayDetail
               point={selectedPoint}
-              work={stats.find((stat) => stat.date === selectedPoint.date)}
+              work={workFor(selectedPoint.date)}
             />
           </>
         ) : (

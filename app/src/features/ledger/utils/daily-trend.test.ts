@@ -198,4 +198,35 @@ describe("buildProfitSegments", () => {
       [],
     );
   });
+
+  it("期間を渡すとその期間の日だけで集計する", () => {
+    const trend = buildDailyTrend(
+      "2026-06",
+      [
+        {
+          ...baseEntry,
+          id: "a",
+          date: "2026-06-02",
+          kind: "income",
+          amount: 9000,
+          businessAmount: null,
+        },
+        {
+          ...baseEntry,
+          id: "b",
+          date: "2026-06-09",
+          kind: "income",
+          amount: 3000,
+          businessAmount: null,
+        },
+      ],
+      { start: "2026-06-08", end: "2026-06-14" },
+    );
+
+    expect(trend.points.map((point) => point.day)).toEqual([
+      8, 9, 10, 11, 12, 13, 14,
+    ]);
+    expect(trend.averageProfit).toBe(3000);
+    expect(trend.bestProfitDay?.date).toBe("2026-06-09");
+  });
 });

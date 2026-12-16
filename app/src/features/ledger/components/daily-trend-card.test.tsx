@@ -152,4 +152,85 @@ describe("DailyTrendCard", () => {
     ).getByText("10");
     expect(day.className).not.toMatch(/game-sub\)\]\/\d+/);
   });
+
+  it("週を選ぶとその週の7日だけを表示して、数字もその週で計算する", async () => {
+    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+
+    const period = screen.getByRole("group", { name: "きかん" });
+    expect(
+      within(period).getByRole("button", { name: "1ヶ月" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      within(period).getByRole("button", { name: "6/8〜14" }),
+    );
+
+    const chart = screen.getByTestId("daily-trend-chart-area");
+    const days = within(chart)
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label"));
+    expect(days).toHaveLength(7);
+    expect(days[0]).toBe("6/8(月)の収支詳細");
+    expect(screen.getByText("最高利益日").parentElement).toHaveTextContent(
+      "6/9",
+    );
+  });
+
+  it("記録のない週を選んでも表を出し、その週の初日を選ぶ", async () => {
+    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "6/22〜28" }));
+
+    const detail = screen.getByTestId("daily-trend-detail");
+    expect(within(detail).getByText("6/22")).toBeInTheDocument();
+    expect(
+      within(detail).getByText("この ひの きろくは ない"),
+    ).toBeInTheDocument();
+  });
+
+  it("サービスを選ぶとそのサービスの売上と、すべての経費で計算する", async () => {
+    const mixed: EntriesModel.Item[] = [
+      ...entries,
+      {
+        ...baseEntry,
+        id: "demaecan-1",
+        date: "2026-06-12",
+        kind: "income",
+        description: "出前館売上",
+        amount: 3000,
+        deliveries: 2,
+        onlineMinutes: 120,
+        platform: "demaecan",
+        businessAmount: null,
+      },
+    ];
+    render(<DailyTrendCard entries={mixed} month="2026-06" stats={stats} />);
+
+    const services = screen.getByRole("group", { name: "サービス" });
+    await userEvent.click(
+      within(services).getByRole("button", { name: "出前館" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "6/12(金)の収支詳細" }),
+    );
+
+    const detail = screen.getByTestId("daily-trend-detail");
+    expect(within(detail).getAllByText("¥3,000")).toHaveLength(2);
+    expect(within(detail).getByText("2時間")).toBeInTheDocument();
+    expect(within(detail).getByText("¥1,500")).toBeInTheDocument();
+    expect(within(detail).getByText("2件")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "6/9(火)の収支詳細" }),
+    );
+    expect(within(detail).getByText("¥564")).toBeInTheDocument();
+    expect(within(detail).getByText("¥-564")).toBeInTheDocument();
+  });
+
+  it("出前館の記録がない月はサービスのボタンを出さない", () => {
+    render(<DailyTrendCard entries={entries} month="2026-06" stats={stats} />);
+
+    expect(
+      screen.queryByRole("group", { name: "サービス" }),
+    ).not.toBeInTheDocument();
+  });
 });

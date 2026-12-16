@@ -1,4 +1,5 @@
 import type { EntriesModel } from "@server/modules/entries/model";
+import type { DateRange } from "@/features/ledger/utils/trend-filter";
 import { parseDateString } from "@/lib/date";
 
 const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"] as const;
@@ -52,8 +53,9 @@ function businessExpense(entry: EntriesModel.Item) {
 export function buildDailyTrend(
   month: string,
   entries: EntriesModel.Item[],
+  range?: DateRange,
 ): DailyTrend {
-  const points = Array.from({ length: daysInMonth(month) }, (_, index) => {
+  const monthPoints = Array.from({ length: daysInMonth(month) }, (_, index) => {
     const day = index + 1;
     const date = monthDay(month, day);
     const weekday = parseDateString(date).getDay();
@@ -68,6 +70,11 @@ export function buildDailyTrend(
       profit: 0,
     };
   });
+  const points = range
+    ? monthPoints.filter(
+        (point) => point.date >= range.start && point.date <= range.end,
+      )
+    : monthPoints;
   const byDate = new Map(points.map((point) => [point.date, point]));
 
   for (const entry of entries) {
