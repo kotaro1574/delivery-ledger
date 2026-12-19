@@ -1,5 +1,6 @@
 import { getAuth } from "@server/lib/auth";
 import { EntriesService } from "@server/modules/entries/service";
+import { PayoutService } from "@server/modules/payouts/service";
 import { SummaryService } from "@server/modules/summary/service";
 import { WeatherService } from "@server/modules/weather/service";
 import { headers } from "next/headers";
@@ -31,10 +32,13 @@ export default async function Page({
   const params = await searchParams;
   const today = tokyoDateString(new Date());
   const month = validMonth(params.month, today);
-  const [summary, entries, platforms] = await Promise.all([
+  const [summary, entries, platforms, payouts] = await Promise.all([
     SummaryService.monthly(session.user.id, month),
     EntriesService.list(session.user.id, month),
     SummaryService.byPlatform(session.user.id, month),
+    month === today.slice(0, 7)
+      ? PayoutService.upcoming(session.user.id, today)
+      : [],
   ]);
   const weather = await WeatherService.monthly(
     session.user.id,
@@ -53,6 +57,7 @@ export default async function Page({
       gained={parseGained(params.gained, summary.revenue)}
       weather={weather}
       platforms={platforms}
+      payouts={payouts}
     />
   );
 }
