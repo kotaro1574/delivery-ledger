@@ -1,6 +1,7 @@
 "use client";
 
 import type { EntriesModel } from "@server/modules/entries/model";
+import type { Payout } from "@server/modules/payouts/schedule";
 import type { SummaryModel } from "@server/modules/summary/model";
 import type { PlatformSummary } from "@server/modules/summary/platforms";
 import type { WeatherKind } from "@server/modules/weather/analysis";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { GameWindow } from "@/components/game/game-window";
 import { DailyTrendCard } from "@/features/ledger/components/daily-trend-card";
 import { FilteredEntryLedger } from "@/features/ledger/components/filtered-entry-ledger";
+import { PayoutSchedule } from "@/features/ledger/components/payout-schedule";
 import { PlatformComparison } from "@/features/ledger/components/platform-comparison";
 import { CelebrationBanner } from "@/features/motivation/components/celebration-banner";
 import { StatusPanel } from "@/features/motivation/components/status-panel";
@@ -34,6 +36,7 @@ export function LedgerDashboard({
   today,
   weather = {},
   platforms = [],
+  payouts = [],
 }: {
   month: string;
   today: string;
@@ -42,6 +45,7 @@ export function LedgerDashboard({
   gained?: number;
   weather?: Record<string, WeatherKind>;
   platforms?: PlatformSummary[];
+  payouts?: Payout[];
 }) {
   const maxCategory = Math.max(
     1,
@@ -129,6 +133,8 @@ export function LedgerDashboard({
           </div>
         </div>
       </GameWindow>
+
+      <PayoutSchedule payouts={payouts} today={today} />
 
       <DailyTrendCard
         entries={entries}

@@ -251,6 +251,30 @@ describe("LedgerDashboard", () => {
     );
   });
 
+  it("入金予定を渡すと にゅうきん よてい を出す", () => {
+    render(
+      <LedgerDashboard
+        today="2026-06-15"
+        month="2026-06"
+        summary={summary}
+        entries={[]}
+        payouts={[
+          {
+            platform: "uber",
+            start: "2026-06-15",
+            end: "2026-06-21",
+            payDate: "2026-06-23",
+            amount: 8200,
+            closed: false,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("にゅうきん よてい")).toBeInTheDocument();
+    expect(screen.getByText("6/23(火)")).toBeInTheDocument();
+  });
+
   it("日別収支トレンドを表示する", () => {
     render(
       <LedgerDashboard
