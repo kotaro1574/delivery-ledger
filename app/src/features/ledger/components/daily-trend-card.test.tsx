@@ -171,6 +171,21 @@ describe("DailyTrendCard", () => {
     );
   });
 
+  it("きかん のボタンは画面からはみ出さないように折り返す", () => {
+    render(
+      <DailyTrendCard
+        entries={entries}
+        month="2026-06"
+        stats={stats}
+        today="2026-06-30"
+      />,
+    );
+
+    const period = screen.getByRole("group", { name: "きかん" });
+    expect(period).toHaveClass("flex-wrap");
+    expect(period).not.toHaveClass("overflow-x-auto");
+  });
+
   it("金額の目盛りを表示する", () => {
     render(
       <DailyTrendCard

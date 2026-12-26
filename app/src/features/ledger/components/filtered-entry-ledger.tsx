@@ -88,7 +88,7 @@ export function FilteredEntryLedger({
       {kind === "expense" && categories.length > 0 ? (
         <fieldset
           aria-label="かもく"
-          className="-mx-1 m-0 flex gap-2 overflow-x-auto border-0 px-1 pb-1"
+          className="-mx-1 m-0 flex min-w-0 gap-2 overflow-x-auto border-0 px-1 pb-1"
         >
           <button
             aria-pressed={categoryCode === null}
@@ -115,7 +115,7 @@ export function FilteredEntryLedger({
       {kind === "income" && incomePlatforms.length > 1 ? (
         <fieldset
           aria-label="サービス"
-          className="-mx-1 m-0 flex gap-2 overflow-x-auto border-0 px-1 pb-1"
+          className="-mx-1 m-0 flex min-w-0 gap-2 overflow-x-auto border-0 px-1 pb-1"
         >
           <button
             aria-pressed={platform === null}
