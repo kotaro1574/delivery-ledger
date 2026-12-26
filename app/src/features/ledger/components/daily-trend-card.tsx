@@ -339,10 +339,10 @@ export function DailyTrendCard({
 
   return (
     <GameWindow className="px-0 pb-0" title="ひごとの しゅうし">
-      <div className="space-y-2 px-4 pb-3">
+      <div className="flex flex-col gap-4 px-4 pb-3">
         <fieldset
           aria-label="きかん"
-          className="-mx-1 m-0 flex gap-2 overflow-x-auto border-0 px-1 pb-1"
+          className="m-0 flex flex-wrap gap-2 border-0 p-0"
         >
           <button
             aria-pressed={week === undefined}

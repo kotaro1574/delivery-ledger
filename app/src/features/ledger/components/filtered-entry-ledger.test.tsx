@@ -86,6 +86,33 @@ describe("FilteredEntryLedger", () => {
     expect(rows()).toEqual(["夜ピーク"]);
   });
 
+  it("かもく と サービス のボタンの列は親の幅まで縮んで、列の中だけスクロールする", async () => {
+    render(
+      <FilteredEntryLedger
+        entries={[
+          { ...entries[0], platform: "uber" },
+          { ...entries[0], id: "i2", platform: "demaecan" },
+          ...entries.slice(1),
+        ]}
+        weather={{}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "けいひ 2" }));
+    expect(screen.getByRole("group", { name: "かもく" })).toHaveClass(
+      "min-w-0",
+      "overflow-x-auto",
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "しゅうにゅう 2" }),
+    );
+    expect(screen.getByRole("group", { name: "サービス" })).toHaveClass(
+      "min-w-0",
+      "overflow-x-auto",
+    );
+  });
+
   it("けいひ を選ぶとその月にある かもく のボタンが出て、かもくで絞り込める", async () => {
     render(<FilteredEntryLedger entries={entries} weather={{}} />);
 
